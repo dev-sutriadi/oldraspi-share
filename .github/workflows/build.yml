@@ -35,7 +35,7 @@ jobs:
           cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
       # Satu rilis per versi di Cargo.toml; tag yang sudah terbit tidak diubah.
       - name: Rilis versi baru
-        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
