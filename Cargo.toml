@@ -1,0 +1,24 @@
+[package]
+name = "rshare"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Ruztpi Berbagi: berbagi berkas di jaringan rumah lewat browser dan Samba (Raspberry Pi 1)"
+license = "MIT"
+publish = false
+
+[dependencies]
+ab_glyph = { version = "0.2", default-features = false, features = ["std"] }
+libc = "0.2"
+memmap2 = "0.9"
+qrcodegen = "1.8"
+ruztpi-dialog = { git = "https://github.com/dev-sutriadi/oldraspi-common", tag = "v0.10.0" }
+ruztpi-ui = { git = "https://github.com/dev-sutriadi/oldraspi-common", tag = "v0.10.0" }
+x11rb = { version = "0.13", default-features = false }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

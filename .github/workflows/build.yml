@@ -1,0 +1,47 @@
+name: build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y binutils-arm-linux-gnueabihf qemu-user fonts-dejavu-core
+      - run: rustup target add arm-unknown-linux-musleabihf
+      - run: rustup component add clippy rustfmt
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - name: Build ARMv6 (Pi 1)
+        run: sh armv6/build-armv6-musl.sh
+      - name: Periksa ARMv6 dan jalankan di emulator ARM1176
+        run: |
+          bin=target/arm-unknown-linux-musleabihf/release/rshare
+          arm-linux-gnueabihf-readelf -A "$bin" | tee attrs
+          grep -Eq 'Tag_CPU_arch: v6(KZ|K)?$' attrs
+          qemu-arm -cpu arm1176 "$bin" --version
+      - name: Siapkan berkas rilis
+        run: |
+          mkdir dist
+          cp target/arm-unknown-linux-musleabihf/release/rshare dist/rshare-armv6-musl
+          cp packaging/rshare.desktop dist/
+          cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      # Satu rilis per versi di Cargo.toml; tag yang sudah terbit tidak diubah.
+      - name: Rilis versi baru
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG sudah dirilis"
+          else
+            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+          fi

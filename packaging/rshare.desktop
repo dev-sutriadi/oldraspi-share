@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ruztpi Berbagi
+Name[en]=Ruztpi Share
+Comment=Berbagi berkas dengan ponsel dan PC di jaringan rumah
+Comment[en]=Share files with phones and PCs on the home network
+Exec=rshare
+Icon=ruztpi-share
+Terminal=false
+Categories=Network;FileTransfer;
